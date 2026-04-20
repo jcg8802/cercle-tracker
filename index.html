@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cercle Tracker — JClaw</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121c;
+    --surface2: #1a1a2a;
+    --border: #2a2a3a;
+    --accent: #7c5cbf;
+    --accent2: #c084fc;
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --danger: #f87171;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  .container { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-icon { font-size: 2.2rem; }
+  .header-title { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+  .header-sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+  .badge {
+    margin-left: auto;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .badge .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 5px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Cards */
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent); }
+
+  /* Latest video */
+  .video-embed {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    background: #000;
+  }
+  .video-embed iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: none;
+  }
+  .video-title { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+  .video-meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .video-tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .video-tag.location { color: var(--accent2); border-color: var(--accent); }
+  .video-link {
+    color: var(--accent2);
+    text-decoration: none;
+    font-size: 0.8rem;
+    margin-left: auto;
+  }
+  .video-link:hover { text-decoration: underline; }
+
+  /* Upcoming shoots */
+  .shoot-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: start;
+    transition: border-color 0.2s;
+  }
+  .shoot-card:hover { border-color: var(--accent); }
+  .shoot-event { font-size: 0.7rem; color: var(--accent2); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px; }
+  .shoot-location { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+  .shoot-date { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+  .shoot-flight {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: right;
+  }
+  .flight-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
+  .flight-price { font-size: 1.1rem; font-weight: 700; color: var(--green); }
+  .flight-duration { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .shoot-source a { color: var(--muted); font-size: 0.75rem; text-decoration: none; }
+  .shoot-source a:hover { color: var(--accent2); }
+
+  /* Stats bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-value { font-size: 1.4rem; font-weight: 700; color: var(--accent2); }
+  .stat-label { font-size: 0.7rem; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .footer a { color: var(--accent2); text-decoration: none; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .shoot-card { grid-template-columns: 1fr; }
+    .shoot-flight { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon">🎵</div>
+    <div>
+      <div class="header-title">Cercle Tracker</div>
+      <div class="header-sub">Monitor Cercle drops + upcoming shoots + Miami flight prices</div>
+    </div>
+    <div class="badge"><span class="dot"></span>Live</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-value" id="stat-videos">—</div>
+      <div class="stat-label">Videos Tracked</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-shoots">—</div>
+      <div class="stat-label">Upcoming Shoots</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-price">—</div>
+      <div class="stat-label">MIA→Next Location</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-last">—</div>
+      <div class="stat-label">Last Checked</div>
+    </div>
+  </div>
+
+  <!-- Latest Video -->
+  <div class="section-label">🎬 Latest Drop</div>
+  <div class="card" id="latest-video-card">
+    <div class="video-embed" id="video-embed-container"></div>
+    <div class="video-title" id="video-title">Loading...</div>
+    <div class="video-meta">
+      <span class="video-tag location" id="video-location">📍 —</span>
+      <span class="video-tag" id="video-date">📅 —</span>
+      <a class="video-link" id="video-link" href="#" target="_blank">Watch on YouTube →</a>
+    </div>
+  </div>
+
+  <!-- Upcoming Shoots -->
+  <div class="section-label" style="margin-top:32px">🌍 Upcoming Shoots / Events</div>
+  <div id="shoots-container">
+    <div class="card" style="color:var(--muted);text-align:center;padding:32px;">Loading shoot data...</div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    Powered by <a href="https://cercle.io" target="_blank">Cercle</a> &amp;
+    <a href="https://github.com/jcg8802/cercle-tracker" target="_blank">JClaw</a> ·
+    Data refreshed daily at 9 AM ET
+  </div>
+
+</div>
+
+<script>
+// ─── State file (fetched from GitHub raw or loaded directly)
+const STATE_URL = 'https://raw.githubusercontent.com/jcg8802/cercle-tracker/main/cercle-state.json';
+
+// Fallback hardcoded state (updated at build time)
+const FALLBACK_STATE = {
+  "last_checked": "2026-04-20T02:02:30.692328+00:00",
+  "last_video": {
+    "id": "7bTlKxH3CgI",
+    "title": "Max Richter live at Cercle Odyssey, Paris, France",
+    "location": "Cercle Odyssey, Paris, France",
+    "url": "https://www.youtube.com/watch?v=7bTlKxH3CgI",
+    "published": "2026-04-19"
+  },
+  "upcoming_shoots": [
+    {
+      "location": "Musée de l'Air et de l'Espace (Le Bourget)",
+      "country": "France",
+      "city": "Paris",
+      "date_estimate": "May 22-24, 2026",
+      "event_type": "Cercle Festival 2026",
+      "source": "https://festival.cercle.io/",
+      "flight_from_miami": {
+        "price_usd": "$325–$929",
+        "duration_hrs": "9–10"
+      }
+    }
+  ],
+  "video_ids_seen": ["7bTlKxH3CgI","ApcengSU8A0","hMmyv0jmoI4","k38hEIoJu8g","O5KFoog2N5U"]
+};
+
+function renderState(state) {
+  // Stats
+  document.getElementById('stat-videos').textContent = (state.video_ids_seen || []).length;
+  document.getElementById('stat-shoots').textContent = (state.upcoming_shoots || []).length;
+
+  const shoots = state.upcoming_shoots || [];
+  if (shoots.length > 0 && shoots[0].flight_from_miami) {
+    document.getElementById('stat-price').textContent = shoots[0].flight_from_miami.price_usd || '—';
+  }
+
+  if (state.last_checked) {
+    const d = new Date(state.last_checked);
+    document.getElementById('stat-last').textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  // Latest video
+  const v = state.last_video;
+  if (v) {
+    const ytId = v.id || '';
+    if (ytId) {
+      document.getElementById('video-embed-container').innerHTML =
+        `<iframe src="https://www.youtube.com/embed/${ytId}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    }
+    document.getElementById('video-title').textContent = v.title || 'Unknown';
+    document.getElementById('video-location').textContent = '📍 ' + (v.location || 'Unknown location');
+    if (v.published && v.published !== 'NA') {
+      const d = new Date(v.published);
+      document.getElementById('video-date').textContent = '📅 ' + (isNaN(d) ? v.published : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }));
+    }
+    document.getElementById('video-link').href = v.url || `https://www.youtube.com/watch?v=${ytId}`;
+  }
+
+  // Upcoming shoots
+  const container = document.getElementById('shoots-container');
+  if (!shoots.length) {
+    container.innerHTML = '<div class="card" style="color:var(--muted);text-align:center;padding:32px;">No upcoming shoots announced yet. Check back soon!</div>';
+    return;
+  }
+
+  container.innerHTML = shoots.map(s => {
+    const flight = s.flight_from_miami || {};
+    return `
+      <div class="shoot-card">
+        <div>
+          <div class="shoot-event">${escHtml(s.event_type || 'Cercle Show')}</div>
+          <div class="shoot-location">📍 ${escHtml(s.location || '')}${s.country ? ', ' + escHtml(s.country) : ''}</div>
+          <div class="shoot-date">📅 ${escHtml(s.date_estimate || 'TBD')}</div>
+          <div class="shoot-source"><a href="${escHtml(s.source || '#')}" target="_blank">Source →</a></div>
+        </div>
+        <div class="shoot-flight">
+          <div class="flight-label">✈️ MIA → ${escHtml(s.city || 'Destination')}</div>
+          <div class="flight-price">${escHtml(flight.price_usd || '—')}</div>
+          <div class="flight-duration">${escHtml(flight.duration_hrs || '—')} hrs</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Load state — try live JSON first, fall back to bundled
+fetch(STATE_URL + '?t=' + Date.now())
+  .then(r => r.json())
+  .then(renderState)
+  .catch(() => {
+    console.log('Using bundled fallback state');
+    renderState(FALLBACK_STATE);
+  });
+</script>
+</body>
+</html>
